@@ -1,5 +1,2 @@
 imageio-ffmpeg
-numpy
-torch
-transformers
 huggingface-hub

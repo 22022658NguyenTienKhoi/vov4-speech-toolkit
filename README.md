@@ -1,6 +1,6 @@
 # VOV4 speech toolkit
 
-This project provides a local browser app for reviewing short VOV4 audio clips and a Wav2Vec2 CTC training entry point for timestamped labels. The recordings live in the [Hugging Face dataset](https://huggingface.co/datasets/zerostratos/vov4-speech-prelabels).
+This project provides a local browser app for reviewing short VOV4 audio clips and the Kaggle notebooks for Tày ASR. The recordings live in the [Hugging Face dataset](https://huggingface.co/datasets/zerostratos/vov4-speech-prelabels).
 
 ## Setup
 
@@ -19,10 +19,11 @@ python vov4_labeler.py --dataset vov4_dataset
 
 Open [the labeler](http://127.0.0.1:8766/). Play a clip, adjust the highlighted article words, then save the transcript. The comparison collection shows both models' proposals for the same clips. **Export labels** downloads a JSONL file with each transcript, its source audio path and its start and end times.
 
-## Training
+## Tày ASR training on Kaggle
 
-```sh
-python train_vov4_ctc.py --dataset vov4_dataset --labels vov4_labels.jsonl --base-model facebook/wav2vec2-xls-r-300m --output checkpoints/vov4-ctc
-```
+- [GipFormer fine-tuning](kaggle/gipformer-finetune/run.ipynb) initializes from the pinned GipFormer 1.5 68M RNN-T PyTorch checkpoint and adapts its tokenizer to Tày.
+- [Tày Zipformer training](kaggle/tay-zipformer/run.ipynb) trains the Icefall Zipformer transducer from scratch.
 
-Training splits validation by source recording. Pass `--language` to train on one VOV4 language ID. When using the automatic segment manifest, pass `--min-prelabel-score` explicitly to include model-suggested passages. The score measures text similarity and has limited evidence as a proxy for transcription accuracy.
+Enable an NVIDIA T4 GPU and internet access. Attach the Kaggle dataset `qxuanson/tay-asr-zipformer-inputs` or an equivalent bundle with `tay-manifest.json` and the prepared train, dev and test `.bin` and `.jsonl` files. Both notebooks start at epoch 1, and each includes a `kernel-metadata.json` for Kaggle CLI submission. Training outputs are written to `/kaggle/working/tay_icefall`.
+
+The [GipFormer adaptation helper](kaggle/gipformer_tay.py) and [Icefall epoch hooks](kaggle/tay_icefall_epochs.py) are included alongside the notebooks.

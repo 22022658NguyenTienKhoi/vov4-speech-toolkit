@@ -1,0 +1,16 @@
+{
+  "id": "qxuanson/tay-gipformer-finetune",
+  "title": "Tay Gipformer Finetune",
+  "enable_gpu": true,
+  "enable_internet": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": [
+    "qxuanson/tay-asr-zipformer-inputs"
+  ],
+  "code_file": "run.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "competition_sources": [],
+  "kernel_sources": []
+}
