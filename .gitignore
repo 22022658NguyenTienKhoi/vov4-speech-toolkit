@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+.env*
+vov4_dataset/
+checkpoints/
+*.sqlite*
+*.jsonl
+*.mp3
+*.wav
+*.log

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>VOV4 Transcript Labeler</title>
+    <link rel="stylesheet" href="/style.css">
+    <script defer src="/app.js"></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-mark" aria-hidden="true">V4</span>
+            <div><h1>VOV4 Transcript Labeler</h1><p>Audio review</p></div>
+        </div>
+        <a class="button subtle" href="/labels.jsonl" download>↓ Export labels</a>
+    </header>
+
+    <div class="layout">
+        <aside class="queue" aria-label="Clip queue">
+            <div class="queue-controls">
+                <h2>Clips</h2>
+                <p id="progress-text" class="muted">Loading clips…</p>
+                <progress id="progress" max="1" value="0"></progress>
+                <label>Collection
+                    <select id="collection">
+                        <option value="test">4-second test clips</option>
+                        <option value="pilot">Short pilot clips</option>
+                        <option value="comparison">Scicom vs GipFormer</option>
+                        <option value="">All clips</option>
+                    </select>
+                </label>
+                <div class="filters">
+                    <label>Language<select id="language"><option value="">All languages</option></select></label>
+                    <label>Status
+                        <select id="queue-status">
+                            <option value="">All statuses</option>
+                            <option value="pending">To label</option>
+                            <option value="labeled">Labeled</option>
+                            <option value="skipped">Skipped</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="review-filter">
+                    <label class="inline"><input id="review-only" type="checkbox" checked> Filter by match score</label>
+                    <div class="score-range">
+                        <label for="review-floor" class="muted">From</label>
+                        <input id="review-floor" type="number" min="0" max="1" step="0.01" value="0.30" inputmode="decimal" aria-describedby="cutoff-note">
+                        <label for="review-cutoff" class="muted">Below</label>
+                        <input id="review-cutoff" type="number" min="0" max="1" step="0.01" value="0.75" inputmode="decimal" aria-describedby="cutoff-note">
+                    </div>
+                    <p id="cutoff-note" class="muted">Clips without a score are hidden when the filter is on.</p>
+                </div>
+            </div>
+            <ol id="queue-list" class="queue-list"></ol>
+        </aside>
+
+        <main id="workspace" class="workspace" hidden>
+            <div class="clip-header">
+                <div>
+                    <p id="clip-collection" class="section-tag"></p>
+                    <h2 id="clip-title"></h2>
+                    <p id="clip-details" class="muted"></p>
+                </div>
+                <span id="clip-status" class="status-label"></span>
+            </div>
+
+            <section class="card player" aria-label="Audio playback">
+                <audio id="audio" controls preload="metadata"></audio>
+                <div class="audio-controls">
+                    <button id="replay" type="button" class="button subtle">↺ Replay</button>
+                    <label class="inline">Speed
+                        <select id="rate"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select>
+                    </label>
+                    <label class="inline"><input type="checkbox" id="loop"> Loop</label>
+                </div>
+            </section>
+
+            <section id="comparison" class="card" aria-labelledby="comparison-title" hidden>
+                <div class="section-head">
+                    <div><h3 id="comparison-title">Model comparison</h3><p class="muted">Use either candidate to start your transcript.</p></div>
+                </div>
+                <div id="model-cards" class="model-grid"></div>
+                <div id="human-reference" class="human-reference" hidden>
+                    <h4>Saved human transcript</h4>
+                    <p id="human-text"></p>
+                </div>
+            </section>
+
+            <section class="card match" aria-labelledby="match-title">
+                <div class="section-head">
+                    <div><h3 id="match-title">VOV4 passage</h3><p id="match-note" class="muted"></p></div>
+                    <button id="reset" type="button" class="button subtle">Reset to best match</button>
+                </div>
+                <p class="hint">Click a nearby word to extend the selection, or click inside it to trim from the nearer end.</p>
+                <div id="words" class="words" aria-label="Words from the original article"></div>
+                <div class="boundary-controls">
+                    <div>
+                        <span>Left edge</span>
+                        <button type="button" data-edge="left-add" title="Add previous word" aria-label="Add previous word">+ Add</button>
+                        <button type="button" data-edge="left-drop" title="Remove first word" aria-label="Remove first word">− Drop</button>
+                    </div>
+                    <div>
+                        <span>Right edge</span>
+                        <button type="button" data-edge="right-add" title="Add next word" aria-label="Add next word">+ Add</button>
+                        <button type="button" data-edge="right-drop" title="Remove last word" aria-label="Remove last word">− Drop</button>
+                    </div>
+                    <button id="more" type="button" class="button subtle">More context</button>
+                </div>
+            </section>
+
+            <section class="card" aria-labelledby="label-title">
+                <div class="section-head">
+                    <div><h3 id="label-title"><label for="label-text">Transcript</label></h3><p id="edit-note" class="muted">Edit the text to match exactly what you hear.</p></div>
+                    <button id="use-selection" type="button" class="button subtle">Use selected words</button>
+                </div>
+                <textarea id="label-text" rows="3" lang="" spellcheck="false"></textarea>
+                <details id="asr-details" class="asr">
+                    <summary>GipFormer output</summary>
+                    <p id="asr-text"></p>
+                </details>
+                <a id="source-link" target="_blank" rel="noopener noreferrer">Open VOV4 article ↗</a>
+            </section>
+
+            <div class="actionbar">
+                <div class="navigation">
+                    <button id="prev" type="button" class="button subtle">← Previous</button>
+                    <button id="next" type="button" class="button subtle">Next →</button>
+                </div>
+                <p id="save-message" aria-live="polite"></p>
+                <div class="save-buttons">
+                    <button id="skip" type="button" class="button subtle">Skip</button>
+                    <button id="save" type="button" class="button primary">Save &amp; next</button>
+                </div>
+            </div>
+        </main>
+        <main id="empty" class="empty"><p id="empty-message" role="status">Loading clips…</p></main>
+    </div>
+</body>
+</html>
