@@ -11,6 +11,10 @@ hf download zerostratos/vov4-speech-prelabels --repo-type dataset --local-dir vo
 
 Use a Hugging Face account with access to the dataset.
 
+## Full-dataset prelabeling on Kaggle
+
+The [Kaggle prelabel workflow](kaggle/prelabel/README.md) verifies and copies the complete HF audio dataset to a private Kaggle dataset, runs resumable GipFormer inference on silence-based short segments, matches article passages, and commits checkpoints and final labels back to HF. Start with [the notebook](kaggle/prelabel/run.ipynb); it uses Kaggle Secrets for your HF token.
+
 ## Labeling
 
 ```sh
